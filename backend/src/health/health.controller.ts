@@ -1,13 +1,8 @@
-import { Controller, Get } from "@nestjs/common";
-
-@Controller("health")
+import { Controller, Get } from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+@ApiTags('Sistema')
+@Controller('health')
 export class HealthController {
-  @Get()
-  check() {
-    return {
-      status: "ok",
-      service: "fashion-commerce-api",
-      timestamp: new Date().toISOString()
-    };
-  }
+  @Get() @ApiOperation({ summary: 'Verificar disponibilidad de la API' })
+  check() { return { status: 'ok', service: 'fashion-commerce-api', timestamp: new Date().toISOString() }; }
 }
