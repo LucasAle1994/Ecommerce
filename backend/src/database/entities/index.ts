@@ -5,3 +5,7 @@ export * from './category.entity';
 export * from './product.entity';
 export * from './product-variant.entity';
 export * from './product-image.entity';
+export * from './customer.entity';
+export * from './order.entity';
+export * from './order-item.entity';
+export * from './inventory-movement.entity';
