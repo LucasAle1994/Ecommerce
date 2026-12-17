@@ -1,52 +1,43 @@
 # Fashion Commerce
 
-Plataforma de comercio electrónico modular, inicialmente enfocada en indumentaria y preparada para evolucionar a un SaaS multi-tenant.
+Plataforma SaaS de ecommerce multi-tenant orientada inicialmente a tiendas de indumentaria.
+
+## Stack
+- Frontend: Next.js App Router, React, TypeScript y CSS Modules.
+- Backend: NestJS, TypeScript, TypeORM y PostgreSQL.
+- Autenticación: JWT en cookies HttpOnly, access/refresh token con rotación y revocación.
+- Imágenes: Cloudinary con firmas de carga generadas por la API.
 
 ## Estructura
-
-- `frontend/`: tienda pública y panel administrativo con Next.js, React, TypeScript y CSS Modules.
-- `backend/`: API REST con NestJS, Prisma y PostgreSQL.
-- Cada recurso de negocio debe quedar asociado a un `tenantId`. La autorización y el aislamiento se aplican desde el backend; nunca se confía en un tenant enviado libremente por el cliente.
+- `frontend/`: storefront inicial.
+- `backend/`: API modular.
+- `backend/src/database/entities`: entidades TypeORM.
+- `backend/src/auth`: registro, login, refresh, logout y sesión.
+- `backend/src/products`: catálogo y variantes.
+- `backend/src/categories`: categorías por comercio.
+- `backend/src/cloudinary`: firma segura para cargas directas.
 
 ## Requisitos
-
-- Node.js 20.11 o superior.
-- npm 10 o superior.
-- PostgreSQL.
+Node.js 20.11 o superior y PostgreSQL.
 
 ## Desarrollo
+1. Copiar `backend/.env.example` a `backend/.env` y completar variables.
+2. Instalar dependencias desde la raíz: `npm install`.
+3. En desarrollo inicial, `DB_SYNCHRONIZE=true` permite que TypeORM sincronice el esquema. No usarlo en producción.
+4. Ejecutar `npm run dev:backend` y `npm run dev:frontend`.
 
-```bash
-npm install
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env.local
-npm run dev:backend
-npm run dev:frontend
-```
+## Migraciones
+Las migraciones de producción deben generarse y versionarse con TypeORM. El DataSource de CLI está en `backend/src/database/data-source.ts`. Mantener `synchronize: false` al trabajar con migraciones y en producción.
 
-La API utiliza el prefijo `/api`. Antes de iniciar el backend, configurar `DATABASE_URL` y ejecutar:
+## API inicial
+- `GET /api/health`
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `POST /api/auth/refresh`
+- `POST /api/auth/logout`
+- `GET /api/auth/me`
+- CRUD `/api/categories` (autenticado y aislado por tenant)
+- CRUD `/api/products` (autenticado y aislado por tenant)
+- `GET /api/media/upload-signature` (firma de carga Cloudinary por tenant)
 
-```bash
-npm run prisma:generate --workspace backend
-npm run prisma:validate --workspace backend
-```
-
-Para crear la base de datos en desarrollo, una vez revisado el esquema:
-
-```bash
-npm run prisma:migrate --workspace backend -- --name init
-```
-
-## Decisiones iniciales
-
-- Monorepo npm workspaces para mantener frontend y backend separados dentro de un mismo repositorio.
-- PostgreSQL + Prisma para persistencia.
-- CSS Modules para controlar la identidad visual sin depender de utilidades globales.
-- Catálogo con variantes por talle; las medidas de prendas superiores e inferiores son campos estructurados por variante, independientes de la descripción comercial.
-- Cloudinary se integrará mediante carga firmada desde el backend. Las credenciales nunca deben exponerse al navegador.
-- El checkout inicial podrá generar pedidos para gestión manual y contacto por WhatsApp. No se almacenan datos de tarjetas.
-- La primera tienda será un tenant; los planes, pagos recurrentes y dominios personalizados quedan para una etapa posterior.
-
-## Estado
-
-Base técnica inicial. Las funcionalidades de negocio se implementarán por módulos y con pruebas antes de integrar cada etapa.
+El tenantId siempre se obtiene del JWT validado; nunca se acepta desde el cuerpo de una petición administrativa.

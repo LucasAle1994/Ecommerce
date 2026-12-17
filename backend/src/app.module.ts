@@ -1,7 +1,29 @@
-import { Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
-import { AuthModule } from "./auth/auth.module";
-import { HealthModule } from "./health/health.module";
-import { PrismaModule } from "./prisma/prisma.module";
-@Module({imports:[ConfigModule.forRoot({isGlobal:true}),PrismaModule,AuthModule,HealthModule]})
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from './auth/auth.module';
+import { HealthModule } from './health/health.module';
+import { Tenant, User, RefreshToken, Category, Product, ProductVariant, ProductImage } from './database/entities';
+import { ProductsModule } from './products/products.module';
+import { CategoriesModule } from './categories/categories.module';
+import { CloudinaryModule } from './cloudinary/cloudinary.module';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        type: 'postgres',
+        url: config.getOrThrow<string>('DATABASE_URL'),
+        entities: [Tenant, User, RefreshToken, Category, Product, ProductVariant, ProductImage],
+        synchronize: config.get('DB_SYNCHRONIZE') === 'true',
+        autoLoadEntities: true,
+        retryAttempts: 5,
+        retryDelay: 3000,
+      }),
+    }),
+    AuthModule, HealthModule, ProductsModule, CategoriesModule, CloudinaryModule,
+  ],
+})
 export class AppModule {}
